@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtUtil implements Serializable {
     private static final long serialVersionUID = -2550185165626007488L;
+    private static final String CUSTOMER_CLAIM = "customer";
     public static final long JWT_TOKEN_VALIDITY = 5*60*60;
 
     @Value("${jwt.secret}")
@@ -55,6 +56,16 @@ public class JwtUtil implements Serializable {
     public String generateToken (UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
         return doGenerateToken(claims, userDetails.getUsername());
+    }
+
+    public String generateCustomerToken (UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(CUSTOMER_CLAIM, true);
+        return doGenerateToken(claims, userDetails.getUsername());
+    }
+
+    public boolean isCustomerToken (String token) {
+        return Boolean.TRUE.equals(getAllClaimsFromToken(token).get(CUSTOMER_CLAIM));
     }
 
     private String doGenerateToken (Map<String, Object> claims, String subject) {

@@ -111,7 +111,7 @@ export class OrderCompleteComponent implements OnInit {
 
   getCartItems() {
 
-    this.userServ.getCartItems(localStorage.getItem("loggedUserId")).subscribe(
+    this.userServ.getCartItems(localStorage.getItem("loggedUserId"), localStorage.getItem("token")).subscribe(
       (response: any) => {
         // console.log(response);
         this.allCartItems = response;

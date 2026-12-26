@@ -37,6 +37,9 @@ public class JwtUserDetailsService implements UserDetailsService {
 		Object obj = null;
 		if (user == null) {
 			Customer customer = customerRepo.findByEmail(username);
+			if (customer == null) {
+				throw new UsernameNotFoundException("User not found: " + username);
+			}
 			obj = new org.springframework.security.core.userdetails.User(customer.getEmail(), customer.getPassword(),
 					new ArrayList<>());
 

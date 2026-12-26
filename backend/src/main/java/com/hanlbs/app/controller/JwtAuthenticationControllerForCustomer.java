@@ -12,8 +12,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -70,20 +68,15 @@ public class JwtAuthenticationControllerForCustomer {
 
 		Map<String, Object> tokenResponse = new HashMap<>();
 		final UserDetails userDetails = JwtcustomerDetailsService.loadUserByUsername(customer.get("email"));
-		final String token = jwtUtil.generateToken(userDetails);
+		final String token = jwtUtil.generateCustomerToken(userDetails);
 
 		tokenResponse.put("token", token);
 		return ResponseEntity.ok(tokenResponse);
 	}
 
 	private void authenticate(String username, String password) {
-		try {
-			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
-		} catch (DisabledException e) {
-			logger.error("User disabled", e);
-		} catch (BadCredentialsException e) {
-			logger.error("Invalid credentials", e);
-		}
+		// Failures are not caught here, so no token is issued. GlobalExceptionHandler returns 401.
+		authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
 	}
 
 	@RequestMapping(value = "/customerRegister", method = RequestMethod.POST)
@@ -131,7 +124,7 @@ public class JwtAuthenticationControllerForCustomer {
 		Map<String, Object> tokenResponse = new HashMap<>();
 
 		final UserDetails userDetails = JwtcustomerDetailsService.loadUserByUsername(savedCustomer.getEmail());
-		final String token = jwtUtil.generateToken(userDetails);
+		final String token = jwtUtil.generateCustomerToken(userDetails);
 
 		tokenResponse.put("token", token);
 		return ResponseEntity.status(HttpStatus.CREATED).body(tokenResponse);

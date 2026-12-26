@@ -79,6 +79,16 @@ Requirements: JDK 8, Maven and MySQL.
 
 The API runs at `http://localhost:8080/hanlbs`.
 
+### Access rules
+
+| Access | Endpoints |
+|---|---|
+| Public | Catalog, brands, categories, shipping fees, login and customer registration |
+| Signed-in customer | Own cart, wishlist, orders and profile |
+| Administrator | Everything else |
+
+A new endpoint is limited to administrators until it is added to `WebSecurityConfig`.
+
 ### First admin account
 
 `/userRegister` creates dashboard accounts and accepts requests only from a signed-in administrator. Add the first administrator directly to the users table, with `admin` set to true and a BCrypt-hashed password.

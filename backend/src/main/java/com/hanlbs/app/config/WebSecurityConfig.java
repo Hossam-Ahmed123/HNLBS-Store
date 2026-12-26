@@ -91,12 +91,29 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
 	
 		try {
 			http.cors().and().csrf().disable().authorizeRequests()
-					// Only a signed-in admin can create dashboard accounts
-					.antMatchers("/userRegister").hasRole("ADMIN")
+					// Newsletter subscribers are personal data, although the path is under /api
+					.antMatchers("/api/allSubscriptions/**").hasRole("ADMIN")
 					.antMatchers("/configuration/ui", "/swagger-resources/**", "/configuration/security",
 							"/swagger-ui/", "/webjars/**", "/category/**/*", "/CustomerLogin", "/customerRegister",
-							"/controllogin", "/api/**/*", "/brands/**/*", "/swagger-ui/**/*")
-					.permitAll().anyRequest().authenticated().and().exceptionHandling()
+							"/controllogin", "/api/**/*", "/brands/**/*", "/swagger-ui/**/*",
+							"/v3/api-docs/**")
+					.permitAll()
+					.antMatchers(HttpMethod.GET, "/ShippingFeesAPI/**").permitAll()
+					// A customer can only use their own data
+					.antMatchers("/cart/customer/{id}/**", "/CustomerWishList/customer/{id}/**",
+							"/orderApi/customer/{id}/**", "/customerapi/editCustomer/{id}",
+							"/customerapi/addShippingInfo/{id}", "/PromoCodeAPI/PromoValueForCustomer/*/{id}")
+					.access("hasRole('ADMIN') or @accessRules.isCustomer(authentication, #id)")
+					.antMatchers("/customerapi/editShippingInfo/{id}")
+					.access("hasRole('ADMIN') or @accessRules.ownsShipping(authentication, #id)")
+					// Any signed-in customer
+					.antMatchers("/currentCustomer", "/cart/addTocart", "/CustomerWishList/addToWishList",
+							"/orderApi/addCashOnDeliveryOrder", "/orderApi/addPaymentOrder",
+							"/orderApi/orderStatus/*", "/orderApi/payStatus/*", "/orderApi/ConfirmOrderAfterPay/*",
+							"/orderApi/ordersDetails/*", "/orderApi/orderTraking/*", "/orderApi/OrdersStatusLookup")
+					.authenticated()
+					// Everything else, including new endpoints, is for admins only
+					.anyRequest().hasRole("ADMIN").and().exceptionHandling()
 					.authenticationEntryPoint(jwtAuthenticationEntryPoint).and().sessionManagement()
 					.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
 		} catch (Exception e) {
@@ -108,7 +125,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
 
 	@Override
 	public void configure(WebSecurity web) {
-		web.ignoring().antMatchers(HttpMethod.GET).antMatchers("/configuration/ui", "/swagger-resources/**",
+		web.ignoring().antMatchers("/configuration/ui", "/swagger-resources/**",
 				"/configuration/security", "/brands/**/*", "/swagger-ui/", "/login", "/CustomerLogin",
 				"/customerRegister", "/controllogin", "/webjars/**", "/category/**/*");
 	}

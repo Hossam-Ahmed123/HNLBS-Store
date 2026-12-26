@@ -1,6 +1,7 @@
 package com.hanlbs.app.config;
 
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,10 +10,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.hanlbs.app.service.JwtCustomerDetailsService;
 import com.hanlbs.app.service.JwtUserDetailsService;
 
 import javax.servlet.FilterChain;
@@ -25,6 +28,8 @@ import java.io.IOException;
 public class JwtRequestFilter extends OncePerRequestFilter {
 	@Autowired
 	private JwtUserDetailsService jwtUserDetailsService;
+	@Autowired
+	private JwtCustomerDetailsService jwtCustomerDetailsService;
 	private static final Logger logger = LoggerFactory.getLogger(JwtRequestFilter.class);
 
 	@Autowired
@@ -46,15 +51,17 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 				System.out.println("Unable to get JWT token.");
 			} catch (ExpiredJwtException e) {
 				System.out.println("JWT token has expired.");
+			} catch (JwtException e) {
+				logger.warn("Invalid JWT token");
 			}
 		} else {
 			logger.warn("JWT token Error");
 		}
 
 		if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-			UserDetails userDetails = jwtUserDetailsService.loadUserByUsername(username);
+			UserDetails userDetails = loadUser(jwtToken, username);
 
-			if (jwtUtil.validateToken(jwtToken, userDetails)) {
+			if (userDetails != null && jwtUtil.validateToken(jwtToken, userDetails)) {
 				UsernamePasswordAuthenticationToken uPAuthToken = new UsernamePasswordAuthenticationToken(userDetails,
 						null, userDetails.getAuthorities());
 
@@ -70,6 +77,17 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 		} catch (ServletException e) {
 			logger.error("ServletException  ", e);
 
+		}
+	}
+
+	// Customer tokens are looked up only among customers, so they can never get admin rights
+	private UserDetails loadUser(String jwtToken, String username) {
+		try {
+			return jwtUtil.isCustomerToken(jwtToken) ? jwtCustomerDetailsService.loadUserByUsername(username)
+					: jwtUserDetailsService.loadUserByUsername(username);
+		} catch (UsernameNotFoundException e) {
+			logger.warn("Token user no longer exists");
+			return null;
 		}
 	}
 }
