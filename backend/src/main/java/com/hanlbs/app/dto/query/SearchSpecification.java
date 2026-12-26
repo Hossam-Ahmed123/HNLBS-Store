@@ -9,7 +9,6 @@ import org.springframework.data.jpa.domain.Specification;
 import javax.persistence.criteria.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
  
 public class SearchSpecification<T> implements Specification<T> {
@@ -49,7 +48,7 @@ public class SearchSpecification<T> implements Specification<T> {
 	}
 
 	public static Pageable getPageable(Integer page, Integer size) {
-		return PageRequest.of(Objects.requireNonNullElse(page, 0), Objects.requireNonNullElse(size, 100));
+		return PageRequest.of(page != null ? page : 0, size != null ? size : 100);
 	}
 
 }
