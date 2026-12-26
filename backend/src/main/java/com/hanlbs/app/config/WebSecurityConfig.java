@@ -91,9 +91,11 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
 	
 		try {
 			http.cors().and().csrf().disable().authorizeRequests()
+					// Only a signed-in admin can create dashboard accounts
+					.antMatchers("/userRegister").hasRole("ADMIN")
 					.antMatchers("/configuration/ui", "/swagger-resources/**", "/configuration/security",
 							"/swagger-ui/", "/webjars/**", "/category/**/*", "/CustomerLogin", "/customerRegister",
-							"/controllogin", "/userRegister", "/api/**/*", "/brands/**/*", "/swagger-ui/**/*")
+							"/controllogin", "/api/**/*", "/brands/**/*", "/swagger-ui/**/*")
 					.permitAll().anyRequest().authenticated().and().exceptionHandling()
 					.authenticationEntryPoint(jwtAuthenticationEntryPoint).and().sessionManagement()
 					.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
@@ -108,7 +110,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
 	public void configure(WebSecurity web) {
 		web.ignoring().antMatchers(HttpMethod.GET).antMatchers("/configuration/ui", "/swagger-resources/**",
 				"/configuration/security", "/brands/**/*", "/swagger-ui/", "/login", "/CustomerLogin",
-				"/customerRegister", "/controllogin", "/userRegister", "/webjars/**", "/category/**/*");
+				"/customerRegister", "/controllogin", "/webjars/**", "/category/**/*");
 	}
 
 //	@Bean

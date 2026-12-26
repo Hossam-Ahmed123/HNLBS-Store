@@ -61,9 +61,13 @@ npm start
 
 The app runs at `http://localhost:4200`. The API address is set in `src/app/services/user.service.ts` and in the image URLs of the templates. Change it to your own backend, for example `http://localhost:8080/hanlbs`.
 
-### Known issue
+### Production build
 
-`ngx-export-as` 1.13.0, the version in `package-lock.json`, needs a newer Angular version than 10, so the build currently fails with type errors from that package. It is used only for exporting pages to files.
+```bash
+npm run build -- --prod
+```
+
+On Node.js 17 or later, set `NODE_OPTIONS=--openssl-legacy-provider` before `npm start` and the build.
 
 ## Author
 

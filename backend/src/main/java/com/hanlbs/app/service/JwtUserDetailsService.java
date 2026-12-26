@@ -3,6 +3,7 @@ package com.hanlbs.app.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -15,6 +16,7 @@ import com.hanlbs.app.repo.CustomerRepository;
 import com.hanlbs.app.repo.UserRepository;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 @Service
 public class JwtUserDetailsService implements UserDetailsService {
@@ -41,7 +43,8 @@ public class JwtUserDetailsService implements UserDetailsService {
 		} else {
 
 			obj = new org.springframework.security.core.userdetails.User(user.getUsername(), user.getPassword(),
-					new ArrayList<>());
+					user.isAdmin() ? Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN"))
+							: Collections.<SimpleGrantedAuthority>emptyList());
 
 		}
 

@@ -79,6 +79,10 @@ Requirements: JDK 8, Maven and MySQL.
 
 The API runs at `http://localhost:8080/hanlbs`.
 
+### First admin account
+
+`/userRegister` creates dashboard accounts and accepts requests only from a signed-in administrator. Add the first administrator directly to the users table, with `admin` set to true and a BCrypt-hashed password.
+
 ## Author
 
 Hossam Ahmed, [LinkedIn](https://linkedin.com/in/hossamjava)
