@@ -65,7 +65,7 @@ export class CartMainComponent implements OnInit {
 
     this.allCartCostOnlineArray.length =0;
     this.allCartCostOnline = 0;
-    this.userServ.getCartItems(localStorage.getItem("loggedUserId")).subscribe(
+    this.userServ.getCartItems(localStorage.getItem("loggedUserId"), localStorage.getItem("token")).subscribe(
       (response: any) => {
         console.log(response);
         this.allCartItems = response;

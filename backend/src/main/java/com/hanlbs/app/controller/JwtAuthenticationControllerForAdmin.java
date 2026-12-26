@@ -7,8 +7,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -116,13 +114,8 @@ public class JwtAuthenticationControllerForAdmin {
 	}
 
 	private void authenticate(String username, String password) {
-		try {
-			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
-		} catch (DisabledException e) {
-			logger.error("User disabled", e);
-		} catch (BadCredentialsException e) {
-			logger.error("Invalid credentials", e);
-		}
+		// Failures are not caught here, so no token is issued. GlobalExceptionHandler returns 401.
+		authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
 	}
 
 	

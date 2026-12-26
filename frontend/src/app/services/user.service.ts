@@ -541,9 +541,15 @@ export class UserService {
 
   // cart
 
-  getCartItems(userId) {
+  getCartItems(userId, token) {
 
-    return this.http.get('http://137.184.146.80:8080/hanlbs/cart/customer/' + userId + "/cart");
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': token
+
+    })
+
+    return this.http.get('http://137.184.146.80:8080/hanlbs/cart/customer/' + userId + "/cart", { headers: headers });
   }
 
 
